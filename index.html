@@ -525,7 +525,6 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
   .team .card h3,.team h3{font-size:1rem}
   .yt{border-radius:14px}
   .yt-btn{width:64px;height:64px;margin:-32px 0 0 -32px}
-  .ba{aspect-ratio:4/3}
 }
 
 .yt #ytPlayer,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
@@ -550,6 +549,15 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
 .acc.open .acc-sounds,.acc.open .acc-go{opacity:1;transform:none;transition-delay:.3s;pointer-events:auto}
 .acc:not(.open) p,.acc:not(.open) .acc-sounds,.acc:not(.open) .acc-go{display:none}
 @media (max-width:720px){.acc.open{min-height:0}.acc .acc-in{position:relative;padding:20px}.acc.open .acc-in{padding-top:150px}.acc:not(.open){min-height:84px;display:flex;align-items:flex-end}}
+
+/* ---------- Antes y ahora: fotos de archivo ---------- */
+.ba{aspect-ratio:2.1/1}
+.archivo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.archivo figure{margin:0}
+.archivo img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;filter:sepia(.25) contrast(1.05)}
+.archivo figcaption{margin-top:8px;color:var(--muted);font-size:.92rem}
+.archivo-nota{margin-top:12px;color:var(--muted);font-size:.8rem}
+@media (max-width:640px){.ba{aspect-ratio:16/10}.archivo{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -826,7 +834,7 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
     <div class="wrap">
       <div class="sec-head">
         <h2 class="display">Antes y ahora</h2>
-        <p>Desliza para ver cómo ha cambiado la avenida con los años.</p>
+        <p>Desliza para ver cómo ha cambiado la avenida con los años. Así se veía la orilla del Sinú antes de la Ronda.</p>
       </div>
       <div class="ba" id="ba">
         <img class="after" src="images/historia/ahora.jpg" alt="La Avenida Primera hoy">
@@ -836,6 +844,11 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
         <span class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
         <input type="range" min="0" max="100" value="50" aria-label="Comparar foto antigua y foto actual">
       </div>
+      <div class="archivo">
+        <figure><img loading="lazy" src="images/historia/archivo-1.jpg" alt="Foto antigua en blanco y negro de un edificio junto al río Sinú, con un planchón cruzando"><figcaption>Los edificios frente al río y el planchón cruzando el Sinú.</figcaption></figure>
+        <figure><img loading="lazy" src="images/historia/archivo-2.jpg" alt="Foto antigua en blanco y negro del malecón de la Avenida Primera junto al río"><figcaption>El antiguo malecón a la orilla del río.</figcaption></figure>
+      </div>
+      <p class="archivo-nota">Fotos de archivo, de autor desconocido.</p>
     </div>
   </section>
 
