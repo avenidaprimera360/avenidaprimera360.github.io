@@ -33,7 +33,24 @@
 				background-color:  rgba(255,255,255,0.5);
 			}
 		</style>
-	</head>
+	<script>
+// Calidad del recorrido: "ligera" gasta ~3 veces menos datos. Se elige en la portada o con el botón de arriba.
+(function(){
+  var q = null; try { q = localStorage.getItem("ap-quality") } catch(e){}
+  var m = location.search.match(/[?&]q=(lite|hd)/); if (m) { q = m[1]; try { localStorage.setItem("ap-quality", q) } catch(e){} }
+  var c = navigator.connection || {};
+  var slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+  window.AP_LITE = q ? q === "lite" : !!slow;
+  window.AP_AUTO = !q && slow;
+})();
+</script>
+<style>
+#apq{position:fixed;z-index:10000;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(15,25,20,.72);backdrop-filter:blur(6px);font:600 12px/1 system-ui,sans-serif}
+#apq button{border:0;border-radius:999px;padding:7px 12px;background:none;color:#e8eee6;cursor:pointer;font:inherit}
+#apq button[aria-pressed="true"]{background:#e9b949;color:#1b1814}
+#apqTip{position:fixed;z-index:10000;top:52px;left:50%;transform:translateX(-50%);max-width:88vw;padding:8px 14px;border-radius:12px;background:rgba(15,25,20,.85);color:#e8eee6;font:13px/1.35 system-ui,sans-serif;text-align:center}
+</style>
+</head>
 	<body>
 <!-- - - - - - - 8<- - - - - - cut here - - - - - 8<- - - - - - - -->
 		<script type="text/javascript" src="pano2vr_player.js?ts=53235301">
@@ -102,7 +119,7 @@
 			vrskin=new pano2vrVrSkin(pano);
 			// load the configuration
 			window.addEventListener("load", function() {
-				pano.readConfigUrlAsync("pano.xml?ts=53235301");
+				pano.readConfigUrlAsync((window.AP_LITE ? "pano_lite.xml" : "pano.xml") + "?ts=53235301");
 			});
 			if (window.navigator.userAgent.match(/Safari/i)) {
 				// fix for white borders, rotation on iPhone
@@ -134,5 +151,24 @@
 			<p><b>Please enable Javascript!</b></p>
 		</noscript>
 <!-- - - - - - - 8<- - - - - - cut here - - - - - 8<- - - - - - - -->
-	</body>
+	<div id="apq" role="group" aria-label="Calidad del recorrido"><button data-q="lite">Ligera</button><button data-q="hd">Alta</button></div>
+<script>
+(function(){
+  var box = document.getElementById("apq");
+  box.querySelectorAll("button").forEach(function(b){
+    b.setAttribute("aria-pressed", (b.dataset.q === "lite") === window.AP_LITE);
+    b.onclick = function(){
+      if ((b.dataset.q === "lite") === window.AP_LITE) return;
+      try { localStorage.setItem("ap-quality", b.dataset.q) } catch(e){}
+      if (location.search) location.href = location.pathname + location.hash; else location.reload();
+    };
+  });
+  if (window.AP_AUTO) {
+    var tip = document.createElement("div"); tip.id = "apqTip";
+    tip.textContent = "Tu internet parece lento, así que activamos la calidad ligera. Si quieres más nitidez, toca Alta.";
+    document.body.appendChild(tip); setTimeout(function(){ tip.remove() }, 6000);
+  }
+})();
+</script>
+</body>
 </html>

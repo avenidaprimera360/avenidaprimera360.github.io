@@ -558,6 +558,16 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
 .archivo figcaption{margin-top:8px;color:var(--muted);font-size:.92rem}
 .archivo-nota{margin-top:12px;color:var(--muted);font-size:.8rem}
 @media (max-width:640px){.ba{aspect-ratio:16/10}.archivo{grid-template-columns:1fr}}
+
+/* ---------- Calidad ligera del recorrido ---------- */
+.lite-toggle{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-size:.92rem;color:var(--ink);cursor:pointer;max-width:44ch;text-shadow:0 1px 8px rgb(0 0 0 / .45)}
+.lite-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.lite-toggle .sw{flex:none;width:40px;height:22px;border-radius:999px;background:rgb(255 255 255 / .25);position:relative;transition:background .2s}
+.lite-toggle .sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.lite-toggle input:checked + .sw{background:var(--accent)}
+.lite-toggle input:checked + .sw::after{transform:translateX(18px)}
+.lite-toggle input:focus-visible + .sw{outline:2px solid var(--accent-2);outline-offset:2px}
+@media (max-width:640px){.lite-toggle{font-size:.85rem}}
 </style>
 </head>
 <body>
@@ -660,6 +670,7 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
             Ver con gafas VR
           </a>
         </div>
+        <label class="lite-toggle"><input type="checkbox" id="liteChk"><span class="sw" aria-hidden="true"></span><span>¿Internet lento? Usa el recorrido en <b>calidad ligera</b> (gasta 3 veces menos datos)</span></label>
       </div>
     </div>
     <div class="drag-hint" aria-hidden="true">
@@ -1598,6 +1609,15 @@ document.querySelectorAll("[data-count]").forEach(el => io.observe(el));
   let x0 = null;
   lb.addEventListener("touchstart", e => x0 = e.touches[0].clientX, {passive:true});
   lb.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null });
+})();
+
+/* ---------- Calidad ligera del recorrido ---------- */
+(function(){
+  const chk = document.getElementById("liteChk"); if (!chk) return;
+  let q = null; try { q = localStorage.getItem("ap-quality") } catch {}
+  const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+  chk.checked = q ? q === "lite" : !!slow;
+  chk.addEventListener("change", () => { try { localStorage.setItem("ap-quality", chk.checked ? "lite" : "hd") } catch {} });
 })();
 </script>
 </body>
