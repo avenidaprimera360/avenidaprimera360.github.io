@@ -464,7 +464,7 @@ html.hc a:not(.btn):not(.stop):not(.acc):not(.brand){text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.hero-logo{animation:none}}
 
 /* ---------- Pie: derechos ---------- */
-footer .rights{flex-basis:100%;font-size:.78rem;opacity:.65}
+footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
 /* ---------- Video de YouTube ---------- */
 .yt{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgb(0 0 0 / .35)}
 .yt iframe,.yt-play,.yt-play img{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -645,7 +645,7 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.65}
   <section class="expand" id="expand" aria-label="Entrada a la Avenida Primera">
     <div class="expand-stick">
       <div class="expand-media" id="expandMedia">
-        <img src="images/galeria/node170.jpg" alt="Fachada de la catedral de San Jerónimo en Montería">
+        <img loading="lazy" decoding="async" src="images/galeria/node170.jpg" alt="Fachada de la catedral de San Jerónimo en Montería">
       </div>
       <h2 class="display expand-title" aria-hidden="true"><span id="exL">Baja y</span><span id="exR">entra</span></h2>
       <p class="expand-note" id="exNote">Sigue bajando</p>
@@ -685,7 +685,7 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.65}
           <button class="btn btn-alt" id="worldBtn" type="button">Ver el planeta</button>
         </div>
       </div>
-      <div class="globe-box" id="globeBox" aria-label="Globo terráqueo en 3D que marca Montería y la Avenida Primera. Arrastra para girarlo.">
+      <div class="globe-box" id="globeBox" role="img" aria-label="Globo terráqueo en 3D que marca Montería y la Avenida Primera. Arrastra para girarlo.">
         <div id="globe"></div>
         <div class="globe-hud" aria-hidden="true">
           <span id="hudLat">LAT 8.7530</span>
@@ -1206,7 +1206,8 @@ vec4 c=vec4(ph,1.0)*inside+tx*(1.0-inside);c.rgb*=1.0-vBack*0.3;o=c*sh;}`;
   const u=k=>gl.getUniformLocation(prog,k);
   const U={view:u("uView"),center:u("uCenter"),size:u("uSize"),bend:u("uBend"),dist:u("uDist"),split:u("uSplit"),reveal:u("uReveal"),text:u("uText"),photo:u("uPhoto"),img:u("uImg"),radius:u("uRadius"),aspect:u("uPhotoAspect"),par:u("uPar")};
 
-  const pics=items.map(it=>{const i=new Image();i.decoding="async";i.src=it.image;return i});
+  const pics=items.map(()=>{const i=new Image();i.decoding="async";return i});
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){pics.forEach((im,k)=>im.src=items[k].image);o.disconnect()}},{rootMargin:"900px 0px"}).observe(document.querySelector(".arc-pane"));
   const texT=items.map(()=>gl.createTexture()), texP=items.map(()=>gl.createTexture());
   const setTex=()=>{gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
   const upload=i=>{const im=pics[i];if(!im.complete||!im.naturalWidth)return;gl.bindTexture(gl.TEXTURE_2D,texP[i]);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
