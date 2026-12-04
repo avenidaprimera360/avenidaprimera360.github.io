@@ -532,6 +532,24 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
 .yt.live .yt-play{display:none}
 .yt-sound{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font:600 .92rem Figtree,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0 / .35)}
 .yt-sound[hidden]{display:none}
+
+/* ---------- Vive la ronda: paneles con sonidos ---------- */
+.acc{cursor:pointer}
+.acc:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+.acc-sounds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acc-sounds:empty{display:none}
+.acc .sound{width:auto;padding:6px 14px 6px 6px;gap:10px;border-radius:999px;background:rgb(0 0 0 / .38);border-color:rgb(255 255 255 / .22);color:#fff;backdrop-filter:blur(6px)}
+.acc .sound:hover{border-color:var(--accent)}
+.acc .sound .play{width:34px;height:34px}
+.acc .sound .play svg{width:15px;height:15px}
+.acc .sound b{font-size:.9rem}
+.acc .sound small{display:none}
+.acc-go{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:999px;background:#fff;color:#111;font-weight:600;font-size:.9rem;text-decoration:none}
+.acc-go:hover{background:var(--accent);color:var(--accent-ink)}
+.acc .acc-sounds,.acc .acc-go{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s;pointer-events:none}
+.acc.open .acc-sounds,.acc.open .acc-go{opacity:1;transform:none;transition-delay:.3s;pointer-events:auto}
+.acc:not(.open) p,.acc:not(.open) .acc-sounds,.acc:not(.open) .acc-go{display:none}
+@media (max-width:720px){.acc.open{min-height:0}.acc .acc-in{position:relative;padding:20px}.acc.open .acc-in{padding-top:150px}.acc:not(.open){min-height:84px;display:flex;align-items:flex-end}}
 </style>
 </head>
 <body>
@@ -711,33 +729,26 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.85}
     </div>
   </section>
 
-  <section id="formas" style="padding-top:0">
+  <section id="ronda" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
-        <h2 class="display">Tres maneras de recorrerla</h2>
-        <p>Pasa el mouse o toca un panel para abrirlo.</p>
+        <h2 class="display">Vive la ronda</h2>
+        <p>Tres maneras de recorrerla, con los sonidos que vas a encontrar en cada una. Abre un panel y toca un sonido para oírlo.</p>
       </div>
       <div class="accordion" id="accordion">
-        <a class="acc open" href="tour.html#node170" style="--img:url('images/galeria/node170.jpg')">
-          <div class="acc-in"><h3>Patrimonio</h3><p>La catedral, el Palacio de Justicia, los monumentos y las fachadas republicanas del centro.</p></div>
-        </a>
-        <a class="acc" href="tour.html#node85" style="--img:url('images/galeria/node85.jpg')">
-          <div class="acc-in"><h3>Naturaleza</h3><p>La ronda del Sinú, sus árboles gigantes, aves nativas y monos aulladores.</p></div>
-        </a>
-        <a class="acc" href="tour.html#node94" style="--img:url('images/galeria/node94.jpg')">
-          <div class="acc-in"><h3>Cultura</h3><p>Artesanías, gastronomía, música y la herencia zenú de Córdoba.</p></div>
-        </a>
+        <div class="acc open" tabindex="0" data-cat="pat" style="--img:url('images/galeria/node170.jpg')">
+          <div class="acc-in"><h3>Patrimonio</h3><p>La catedral, el Palacio de Justicia, los monumentos y las fachadas republicanas del centro.</p>
+            <div class="acc-sounds"></div><a class="acc-go" href="tour.html#node170">Entrar en 360°</a></div>
+        </div>
+        <div class="acc" tabindex="0" data-cat="nat" style="--img:url('images/galeria/node85.jpg')">
+          <div class="acc-in"><h3>Naturaleza</h3><p>La ronda del Sinú, sus árboles gigantes, aves nativas y monos aulladores.</p>
+            <div class="acc-sounds"></div><a class="acc-go" href="tour.html#node85">Entrar en 360°</a></div>
+        </div>
+        <div class="acc" tabindex="0" data-cat="cul" style="--img:url('images/galeria/node94.jpg')">
+          <div class="acc-in"><h3>Cultura</h3><p>Artesanías, gastronomía, música y la herencia zenú de Córdoba.</p>
+            <div class="acc-sounds"></div><a class="acc-go" href="tour.html#node94">Entrar en 360°</a></div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section id="sonidos" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="display">Escucha la ronda</h2>
-        <p>Estos son algunos de los sonidos que te acompañan en el recorrido. Toca uno para oírlo.</p>
-      </div>
-      <div class="sounds" id="sounds"></div>
     </div>
   </section>
 
@@ -1067,19 +1078,21 @@ hero.addEventListener("keydown", e => {
 
 /* ---------- Sonidos del recorrido ---------- */
 const SOUNDS = [
-  ["Turpial cantando","Ave","Turpial cantando.mp3"],
-  ["Río Sinú","Agua corriendo","Rio agua corriendo Efecto de Sonido River Sound Effect 1.mp3"],
-  ["Monos aulladores","Fauna de la ronda","Red Howler Monkeys Howling_ Haunting Sound of the Amazon Rainforest.mp3"],
-  ["Garrapatero","Ave","Canto del Garrapatero o Pijullo.mp3"],
-  ["María Varilla","Porro, Banda 19 de Marzo de Laguneta","Maria Varilla - Banda 19 de Marzo de Laguneta.mp3"],
-  ["Chamaría","Música tradicional","Chamaria.mp3"]
+  ["Turpial cantando","Ave","Turpial cantando.mp3","nat"],
+  ["Río Sinú","Agua corriendo","Rio agua corriendo Efecto de Sonido River Sound Effect 1.mp3","nat"],
+  ["Monos aulladores","Fauna de la ronda","Red Howler Monkeys Howling_ Haunting Sound of the Amazon Rainforest.mp3","nat"],
+  ["Garrapatero","Ave","Canto del Garrapatero o Pijullo.mp3","nat"],
+  ["María Varilla","Porro, Banda 19 de Marzo de Laguneta","Maria Varilla - Banda 19 de Marzo de Laguneta.mp3","pat"],
+  ["Chamaría","Música tradicional","Chamaria.mp3","cul"]
 ];
-const soundsEl = document.getElementById("sounds");
-soundsEl.innerHTML = SOUNDS.map(([t,d,f],i) =>
-  `<button class="sound" data-i="${i}" aria-pressed="false">
+const soundsEl = document.getElementById("accordion");
+SOUNDS.forEach(([t,d,f,c],i) => {
+  const box = soundsEl.querySelector(`.acc[data-cat="${c}"] .acc-sounds`); if (!box) return;
+  box.insertAdjacentHTML("beforeend", `<button class="sound" data-i="${i}" aria-pressed="false" title="${d}">
      <span class="play"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
      <span><b>${t}</b><small>${d}</small></span>
-   </button>`).join("");
+   </button>`);
+});
 const audio = new Audio(); let current = null;
 function stopSound(){ audio.pause(); if (current){ current.classList.remove("playing"); current.setAttribute("aria-pressed","false"); current = null } }
 soundsEl.addEventListener("click", e => {
@@ -1131,7 +1144,8 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(poin
   panels.forEach(p => {
     p.addEventListener("mouseenter", () => open(p));
     p.addEventListener("focus", () => open(p));
-    p.addEventListener("click", e => { if (!p.classList.contains("open")) { e.preventDefault(); open(p) } });
+    p.addEventListener("click", () => open(p));
+    p.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === p) open(p) });
   });
 })();
 
