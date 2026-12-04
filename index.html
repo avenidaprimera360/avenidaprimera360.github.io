@@ -527,6 +527,11 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.65}
   .yt-btn{width:64px;height:64px;margin:-32px 0 0 -32px}
   .ba{aspect-ratio:4/3}
 }
+
+.yt #ytPlayer,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.yt.live .yt-play{display:none}
+.yt-sound{position:absolute;z-index:3;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font:600 .92rem Figtree,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0 / .35)}
+.yt-sound[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -651,7 +656,7 @@ footer .rights{flex-basis:100%;font-size:.78rem;opacity:.65}
     <div class="wrap">
       <div class="sec-head">
         <h2 class="display">Conoce el recorrido</h2>
-        <p>Un video corto que explica qué vas a encontrar en la avenida y cómo moverte por el 360.</p>
+        <p>Un video corto que explica qué vas a encontrar en la avenida y cómo moverte por el 360. Arranca solo cuando llegas aquí.</p>
       </div>
       <div class="yt" id="yt" data-id="AbyUBlL3qjg">
         <button class="yt-play" id="ytPlay" aria-label="Reproducir el video">
@@ -1491,17 +1496,47 @@ document.querySelectorAll("[data-count]").forEach(el => io.observe(el));
   (function loop(t){ if (t - last > 33){ draw(t); last = t } requestAnimationFrame(loop) })(0);
 })();
 
-/* ---------- Video de YouTube (carga solo al tocar play) ---------- */
+/* ---------- Video de YouTube: se reproduce solo al verlo y se pausa al pasarlo ---------- */
 (function(){
   const box = document.getElementById("yt"), id = box.dataset.id.trim();
   if (!id) return;
-  document.getElementById("video").hidden = false;
+  const sec = document.getElementById("video"); sec.hidden = false;
   const th = document.getElementById("ytThumb");
   th.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
   th.onerror = () => { th.onerror = null; th.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
-  document.getElementById("ytPlay").addEventListener("click", () => {
-    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" title="Video del recorrido Avenida Primera 360" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let player = null, ready = false, visible = false, userPaused = false, autoPausing = false, started = false;
+  // Respaldo: si YouTube no carga, el botón abre el video normal
+  function fallback(){ box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Video del recorrido Avenida Primera 360" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` }
+  document.getElementById("ytPlay").addEventListener("click", () => { if (ready) { player.unMute(); player.playVideo(); hideSoundBtn() } else fallback() });
+  const snd = document.createElement("button");
+  snd.className = "yt-sound"; snd.hidden = true; snd.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg> Activar sonido';
+  snd.addEventListener("click", () => { player.unMute(); player.setVolume(100); hideSoundBtn() });
+  function hideSoundBtn(){ snd.hidden = true }
+  function sync(){
+    if (!ready) return;
+    if (visible && !userPaused && !reduce) { autoPausing = false; player.playVideo() }
+    else if (!visible) { autoPausing = true; player.pauseVideo(); userPaused = false }
+  }
+  function build(){
+    if (started) return; started = true;
+    const holder = document.createElement("div"); holder.id = "ytPlayer"; box.appendChild(holder); box.appendChild(snd);
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player("ytPlayer", { videoId:id, host:"https://www.youtube-nocookie.com",
+        playerVars:{ mute:1, playsinline:1, rel:0, modestbranding:1 },
+        events:{
+          onReady: () => { ready = true; box.classList.add("live"); if (player.isMuted()) snd.hidden = false; sync() },
+          onStateChange: e => {
+            if (e.data === 2 && !autoPausing && visible) userPaused = true;   // la persona lo pausó
+            if (e.data === 1) { userPaused = false; autoPausing = false; if (!player.isMuted()) hideSoundBtn() }
+          }
+        } });
+    };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => {}; document.head.appendChild(sc);
+  }
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) build() }), {rootMargin:"600px 0px"}).observe(box);
+  new IntersectionObserver(([e]) => { visible = e.intersectionRatio >= .55; sync() }, {threshold:[0,.55,1]}).observe(box);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && ready) { autoPausing = true; player.pauseVideo() } else sync() });
 })();
 
 /* ---------- Postales en grande ---------- */
